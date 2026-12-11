@@ -3,6 +3,8 @@
 A drop-in, dependency-free web component (`pip-mascot.js`, ~20 KB unminified) with a small state machine,
 in the spirit of a Rive character.
 
+Catalogue: mascot, interactive · canvas web component, springs · peach, cream, leaf green
+
 ## Embed
 ```html
 <script src="pip-mascot.js"></script>
