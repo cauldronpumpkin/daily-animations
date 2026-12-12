@@ -22,7 +22,8 @@ const NEW_DAYS = 3;
 const EXPLICIT_INDEX = args.includes('--explicit-index');
 function finalize(html) {
   if (!EXPLICIT_INDEX) return html;
-  return html.replace(/href="((?:\.\.\/)*)(a\/[^"\/]+\/)?"/g, (m, up, a) => `href="${up}${a || ''}index.html"`);
+  return html.replace(/href="((?:\.\.\/)*)(a\/[^"\/?#]+\/)?([?#][^"]*)?"/g, (m, up, a, rest = '') =>
+    !up && !a && rest.startsWith('#') ? m : `href="${up}${a || ''}index.html${rest}"`);
 }
 
 // ---------- helpers ----------
@@ -219,6 +220,16 @@ function elementHtml(it, extraStyle = 'width:100%;height:100%') {
   const a = Object.entries(attrs).map(([k, v]) => v === '' ? ` ${esc(k)}` : ` ${esc(k)}="${esc(v)}"`).join('');
   return `<${it.tag}${a} style="${extraStyle}"></${it.tag}>`;
 }
+const ICON = {
+  arrow: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  out: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h6.5V10M12.5 3.5L4 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  code: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  down: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>',
+};
+const MARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="currentColor"/><path d="M6.5 14c1.3-3.9 3.6-6 5.5-6s4.2 2.1 5.5 6c-1.3 2.4-3.3 3.6-5.5 3.6S7.8 16.4 6.5 14z" fill="var(--bg)"/><circle cx="10" cy="13.4" r="1.05" fill="currentColor"/><circle cx="14" cy="13.4" r="1.05" fill="currentColor"/></svg>';
+
 function layout({ title, description, body, rel, page }) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -227,56 +238,74 @@ function layout({ title, description, body, rel, page }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
 <link rel="icon" href="${rel}assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap">
 <link rel="stylesheet" href="${rel}assets/site.css">
 <script>try{var m=localStorage.getItem('da-motion');if(m==='off'||(m===null&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.dataset.motion='off'}catch(e){}</script>
 </head>
 <body data-page="${page}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="${rel}" aria-label="Daily Animations, home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="11" fill="currentColor" opacity=".18"/><path d="M8 18c2-6 6-9 8-9s6 3 8 9c-2 4-5 6-8 6s-6-2-8-6z" fill="currentColor"/><circle cx="13" cy="17" r="1.6" fill="var(--bg)"/><circle cx="19" cy="17" r="1.6" fill="var(--bg)"/></svg>
-      <span>Daily Animations</span>
-    </a>
-    <div class="topbar-actions">
-      <button class="motion-toggle" type="button" aria-pressed="true" data-motion-toggle>
-        <span class="motion-dot" aria-hidden="true"></span><span class="motion-label">Motion on</span>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="${rel}" aria-label="Daily Animations, home">${MARK}<span>Daily Animations</span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="${rel}#gallery">Gallery</a>
+      ${GH ? `<a href="${GH}" rel="noopener">GitHub</a>` : ''}
+      <button class="switch" type="button" role="switch" aria-checked="true" data-motion-toggle>
+        <span class="switch-label">Motion</span><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
       </button>
-      ${GH ? `<a class="ghost-btn" href="${GH}" rel="noopener">GitHub</a>` : ''}
-    </div>
+    </nav>
   </div>
 </header>
 <main id="main">
 ${body}
 </main>
-<footer class="foot"><div class="wrap">Every piece is made in code and drops into a web or mobile app as a single script. ${GH ? `<a href="${GH}" rel="noopener">Source on GitHub</a>.` : ''}</div></footer>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="brand small">${MARK}<span>Daily Animations</span></span>
+    <p>Made in code, one piece at a time. Every animation is a single script with no dependencies.</p>
+    ${GH ? `<a href="${GH}" rel="noopener">Source on GitHub</a>` : ''}
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
 <script src="${rel}assets/site.js" defer></script>
 </body>
 </html>
 `;
 }
 
+function previewHtml(it, base, { eager = false } = {}) {
+  return `<div class="preview" data-preview data-src="${base}${esc(it.slug)}/${esc(it.src)}" role="group" aria-label="Live preview of ${esc(it.name)}. Move your pointer or tap to interact.">
+      <template>${elementHtml(it)}</template>
+      ${it.poster ? `<img class="poster" src="${base}${esc(it.slug)}/${esc(it.poster)}" alt="" ${eager ? '' : 'loading="lazy"'} decoding="async">` : `<span class="poster poster-empty" aria-hidden="true">${esc(it.name.slice(0, 1))}</span>`}
+      <button class="play" type="button" data-play>${ICON.play}<span>Play</span></button>
+    </div>`;
+}
+function catDot(it) { return `<span class="dot" data-cat="${esc(it.category.id)}" aria-hidden="true"></span>`; }
+
 function card(it, rel) {
-  const meta = [it.category.label, fmtDate(it.date)].filter(Boolean).join(' · ');
-  return `<li class="card" data-slug="${esc(it.slug)}" data-cat="${esc(it.category.id)}" data-date="${esc(it.date)}" data-name="${esc(it.name.toLowerCase())}" data-search="${esc([it.name, it.subtitle, it.desc, it.cat.type, it.cat.technique, it.cat.palette].join(' ').toLowerCase())}">
-  <div class="preview" data-preview data-src="${rel}${esc(it.slug)}/${esc(it.src)}" data-tag="${esc(it.tag)}" aria-label="Live preview of ${esc(it.name)}. Move your pointer or tap to interact." role="group">
-    <template>${elementHtml(it)}</template>
-    ${it.poster ? `<img class="poster" src="${rel}${esc(it.slug)}/${esc(it.poster)}" alt="" loading="lazy" decoding="async">` : `<div class="poster poster-empty" aria-hidden="true">${esc(it.name.slice(0, 1))}</div>`}
-    <button class="play-btn" type="button" data-play>Play preview</button>
-    ${isNew(it.date) ? '<span class="badge-new">New</span>' : ''}
-  </div>
-  <div class="card-body">
-    <a class="card-title stretched" href="${rel}a/${esc(it.slug)}/">${esc(it.name)}</a>
-    <p class="card-meta">${esc(meta)}</p>
-  </div>
-  <div class="card-actions">
-    <button class="icon-btn" type="button" data-copy-embed="${esc(it.slug)}" aria-label="Copy embed code for ${esc(it.name)}" title="Copy embed code">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </div>
-</li>`;
+  return `<li class="card" data-slug="${esc(it.slug)}" data-cat="${esc(it.category.id)}" data-date="${esc(it.date)}" data-name="${esc(it.name.toLowerCase())}" data-search="${esc([it.name, it.subtitle, it.desc, it.cat.type, it.cat.technique, it.cat.palette, it.category.label].join(' ').toLowerCase())}">
+    <div class="tile">
+      ${previewHtml(it, rel)}
+      ${isNew(it.date) ? '<span class="new">New</span>' : ''}
+    </div>
+    <div class="card-row">
+      <div class="card-text">
+        <a class="card-link" href="${rel}a/${esc(it.slug)}/">${esc(it.name)}</a>
+        <span class="card-meta">${catDot(it)}${esc(it.category.label)}<span class="sep" aria-hidden="true">·</span>${esc(fmtDate(it.date))}</span>
+      </div>
+      <button class="icon-btn" type="button" data-copy-embed="${esc(it.slug)}" aria-label="Copy embed code for ${esc(it.name)}" title="Copy embed code">${ICON.code}</button>
+    </div>
+  </li>`;
+}
+
+function props(it) {
+  const rows = [['Type', it.cat.type], ['Technique', it.cat.technique], ['Palette', it.cat.palette], ['Added', fmtDate(it.date)], ['Element', `<${it.tag}>`]].filter(([, v]) => v);
+  return `<dl class="props">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 
 function homePage(items) {
@@ -284,41 +313,79 @@ function homePage(items) {
   const counts = {};
   for (const it of items) counts[it.category.id] = (counts[it.category.id] || 0) + 1;
   const chips = [['all', 'All', items.length], ...CATEGORIES.concat([['other', 'Other']]).filter(([id]) => counts[id]).map(([id, label]) => [id, label, counts[id]])];
+  const lead = items[0];
+  const side = items.slice(0, 8);
+  const meta = Object.fromEntries(items.map(it => [it.slug, {
+    embed: it.embed, src: it.src, tag: it.tag, attrs: it.attrs, name: it.name,
+    cat: it.category.id, catLabel: it.category.label, type: it.cat.type, technique: it.cat.technique, palette: it.cat.palette,
+  }]));
   const body = `
-<section class="hero wrap">
-  <h1>Animations you can drop into an app</h1>
-  <p class="lede">Characters, scenery, abstract art, loaders and small UI touches. Each one is a single dependency-free script with live states. New pieces land here as they're merged.</p>
+<section class="hero">
+  <div class="wrap">
+    ${lead ? `<a class="pill" href="a/${esc(lead.slug)}/"><span class="pill-tag">Latest</span>${esc(lead.name)}${ICON.arrow}</a>` : ''}
+    <h1>Animations that feel at home in your app</h1>
+    <p class="lede">Characters, scenery, abstract art, loaders and small interface moments. Each one is a single script with live states that you can drop into a web page or a mobile WebView.</p>
+    <div class="actions">
+      <a class="btn primary" href="#gallery">Browse the gallery</a>
+      ${GH ? `<a class="btn" href="${GH}" rel="noopener">View on GitHub</a>` : ''}
+    </div>
+  </div>
 </section>
-<section class="wrap" aria-label="Gallery">
+${lead ? `<section class="wrap showcase-wrap" aria-label="Featured animation">
+  <div class="window" data-showcase>
+    <aside class="win-side">
+      <p class="win-label">Library</p>
+      <ul class="win-list" role="list">
+        ${side.map((it, k) => `<li><button type="button" class="win-item" data-show="${esc(it.slug)}" aria-pressed="${k === 0}">${catDot(it)}<span>${esc(it.name)}</span></button></li>`).join('')}
+      </ul>
+      <a class="win-all" href="#gallery">All ${items.length} ${items.length === 1 ? 'animation' : 'animations'}${ICON.arrow}</a>
+    </aside>
+    <div class="win-main">
+      <div class="win-bar">
+        <span class="crumb"><span data-show-cat>${catDot(lead)}${esc(lead.category.label)}</span>${ICON.arrow}<strong data-show-name>${esc(lead.name)}</strong></span>
+        <a class="btn small" href="a/${esc(lead.slug)}/" data-show-link>Open${ICON.out}</a>
+      </div>
+      <div class="win-stage">
+        ${previewHtml(lead, rel, { eager: true })}
+      </div>
+      <div class="win-props" data-show-props>
+        ${[lead.cat.type, lead.cat.technique, lead.cat.palette].filter(Boolean).map(v => `<span class="chip-static">${esc(v)}</span>`).join('')}
+      </div>
+    </div>
+  </div>
+</section>` : ''}
+<section class="wrap gallery" id="gallery" aria-labelledby="gallery-h">
+  <div class="section-head">
+    <h2 id="gallery-h">The gallery. <span>Every piece merged so far.</span></h2>
+  </div>
   <div class="toolbar" role="search">
     <label class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      ${ICON.search}
       <span class="sr-only">Search animations</span>
-      <input type="search" placeholder="Search animations" autocomplete="off" data-search-input>
+      <input type="search" placeholder="Search" autocomplete="off" data-search-input>
       <kbd aria-hidden="true">/</kbd>
     </label>
-    <div class="chips" role="group" aria-label="Filter by type">
-      ${chips.map(([id, label, n]) => `<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === 'all'}">${esc(label)} <span class="chip-n">${n}</span></button>`).join('')}
+    <div class="filters" role="group" aria-label="Filter by type">
+      ${chips.map(([id, label, n]) => `<button type="button" class="filter" data-filter="${id}" aria-pressed="${id === 'all'}">${id === 'all' ? '' : `<span class="dot" data-cat="${id}" aria-hidden="true"></span>`}${esc(label)}<span class="n">${n}</span></button>`).join('')}
     </div>
     <label class="sort"><span class="sr-only">Sort</span>
       <select data-sort>
-        <option value="new">Newest first</option>
-        <option value="old">Oldest first</option>
-        <option value="az">A to Z</option>
+        <option value="new">Newest</option>
+        <option value="old">Oldest</option>
+        <option value="az">Name</option>
       </select>
     </label>
   </div>
   <p class="count" aria-live="polite" data-count>${items.length} ${items.length === 1 ? 'animation' : 'animations'}</p>
-  <ul class="grid" data-grid>
+  <ul class="grid" data-grid role="list">
     ${items.map(it => card(it, rel)).join('\n')}
   </ul>
   <div class="empty" data-empty hidden>
-    <p>No animations match that.</p>
-    <button type="button" class="ghost-btn" data-clear>Clear filters</button>
+    <p>Nothing matches that search.</p>
+    <button type="button" class="btn" data-clear>Clear filters</button>
   </div>
 </section>
-<div class="toast" role="status" aria-live="polite" data-toast></div>
-<script type="application/json" id="embeds">${JSON.stringify(Object.fromEntries(items.map(it => [it.slug, { embed: it.embed, src: it.src, tag: it.tag, attrs: it.attrs }]))).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="embeds">${JSON.stringify(meta).replace(/</g, '\\u003c')}</script>`;
   return layout({ title: 'Daily Animations', description: 'App-ready animations made in code: characters, scenery, abstract art, loaders and UI touches.', body, rel, page: 'home' });
 }
 
@@ -327,39 +394,41 @@ function detailPage(it, prev, next) {
   const folder = `${rel}${it.slug}/`;
   const ghFolder = GH ? `${GH}/tree/main/${encodeURI(it.slug)}` : '';
   const gifUrl = it.gif && GH ? `${GH}/raw/main/${encodeURI(it.slug)}/${encodeURI(it.gif)}` : '';
-  // README without the title, first paragraph and the embed block (shown elsewhere)
   let readme = it.readme.replace(/^#\s+.*\n/, '');
   if (it.embed) readme = readme.replace(/```\w*\n([\s\S]*?)```\n?/, (m, code) => code.trim() === it.embed ? '' : m);
   readme = readme.replace(/^\s*(?:[-*]\s*)?\**\s*catalogue(?:\s+(?:entry|line))?\s*\**\s*[:—–-].*\n?/im, '');
   if (it.desc) readme = readme.replace(/^\s*[^#\n`|*-][^\n]*(\n[^\n#`|*-][^\n]*)*\n?/, '');
-  const facts = [['Type', it.cat.type], ['Technique', it.cat.technique], ['Palette', it.cat.palette], ['Added', fmtDate(it.date)]].filter(([, v]) => v);
+  const downloads = [
+    [`${folder}${esc(it.src)}`, it.src, 'Web component', true],
+    it.mp4 && [`${folder}${esc(it.mp4)}`, it.mp4, 'Preview video', true],
+    gifUrl && [gifUrl, it.gif, 'Preview GIF', false],
+    ghFolder && [ghFolder, 'Source folder', 'On GitHub', false],
+  ].filter(Boolean);
   const body = `
-<div class="wrap crumbs"><a href="${rel}">Gallery</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(it.name)}</span></div>
+<div class="wrap crumbs"><a href="${rel}">Gallery</a>${ICON.arrow}<a href="${rel}?type=${esc(it.category.id)}#gallery">${catDot(it)}${esc(it.category.label)}</a>${ICON.arrow}<span aria-current="page">${esc(it.name)}</span></div>
 <article class="wrap detail" data-detail data-slug="${esc(it.slug)}">
-  <div class="detail-stage">
-    <div class="tabs" role="tablist" aria-label="Preview">
-      <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" type="button">Live</button>
-      ${it.playground ? `<button role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false" tabindex="-1" type="button">Playground</button>` : ''}
-      ${it.mp4 ? `<button role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" tabindex="-1" type="button">Video</button>` : ''}
+  <div class="window stage-win">
+    <div class="win-bar">
+      <div class="tabs" role="tablist" aria-label="Preview">
+        <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" type="button">Live</button>
+        ${it.playground ? `<button role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false" tabindex="-1" type="button">Playground</button>` : ''}
+        ${it.mp4 ? `<button role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" tabindex="-1" type="button">Video</button>` : ''}
+      </div>
+      <button type="button" class="btn small" data-restart>Restart</button>
     </div>
     <div role="tabpanel" id="panel-live" aria-labelledby="tab-live" class="panel">
-      <div class="stage" data-bg="light" data-stage>
+      <div class="stage" data-bg="dark" data-stage>
         <div class="stage-box" data-stage-box style="--size:320px">
-          <div class="preview stage-preview" data-preview data-src="${folder}${esc(it.src)}" data-tag="${esc(it.tag)}" aria-label="Live preview of ${esc(it.name)}. Move your pointer or tap to interact." role="group">
-            <template>${elementHtml(it)}</template>
-            ${it.poster ? `<img class="poster" src="${folder}${esc(it.poster)}" alt="">` : `<div class="poster poster-empty" aria-hidden="true">${esc(it.name.slice(0, 1))}</div>`}
-            <button class="play-btn" type="button" data-play>Play preview</button>
-          </div>
+          ${previewHtml(it, rel, { eager: true })}
         </div>
       </div>
-      <div class="stage-controls">
+      <div class="stage-tools">
         <div class="seg" role="group" aria-label="Background">
-          <button type="button" data-bg-set="light" aria-pressed="true">Light</button>
-          <button type="button" data-bg-set="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-bg-set="dark" aria-pressed="true">Dark</button>
+          <button type="button" data-bg-set="light" aria-pressed="false">Light</button>
           <button type="button" data-bg-set="checker" aria-pressed="false">Checker</button>
         </div>
-        <label class="size">Size <input type="range" min="96" max="560" step="8" value="320" data-size aria-label="Preview size in pixels"> <output data-size-out>320px</output></label>
-        <button type="button" class="ghost-btn" data-restart>Restart</button>
+        <label class="size"><span>Size</span><input type="range" min="96" max="560" step="8" value="320" data-size aria-label="Preview size in pixels"><output data-size-out>320px</output></label>
       </div>
     </div>
     ${it.playground ? `<div role="tabpanel" id="panel-play" aria-labelledby="tab-play" class="panel" hidden>
@@ -370,15 +439,15 @@ function detailPage(it, prev, next) {
       <video controls playsinline preload="none" ${it.poster ? `poster="${folder}${esc(it.poster)}"` : ''} src="${folder}${esc(it.mp4)}" class="video"></video>
     </div>` : ''}
   </div>
-  <div class="detail-info">
+  <div class="info">
     <h1>${esc(it.name)}</h1>
     ${it.subtitle ? `<p class="subtitle">${esc(it.subtitle)}</p>` : ''}
-    ${it.desc ? `<p class="lede">${inline(it.desc)}</p>` : ''}
-    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <section class="embed" aria-labelledby="embed-h">
-      <div class="embed-head">
-        <h2 id="embed-h">Embed it</h2>
-        <div class="seg small" role="tablist" aria-label="Embed format">
+    ${it.desc ? `<p class="desc">${inline(it.desc)}</p>` : ''}
+    ${props(it)}
+    <section class="panel-card" aria-labelledby="embed-h">
+      <div class="panel-head">
+        <h2 id="embed-h">Embed</h2>
+        <div class="seg" role="tablist" aria-label="Embed format">
           <button role="tab" type="button" aria-selected="true" data-embed-tab="html">HTML</button>
           <button role="tab" type="button" aria-selected="false" tabindex="-1" data-embed-tab="hosted">Hosted</button>
           <button role="tab" type="button" aria-selected="false" tabindex="-1" data-embed-tab="react">React</button>
@@ -386,21 +455,19 @@ function detailPage(it, prev, next) {
       </div>
       <div class="code-box">
         <pre class="code" data-embed-code tabindex="0"><code>${esc(it.embed)}</code></pre>
-        <button type="button" class="copy-btn" data-copy-code>Copy</button>
+        <button type="button" class="copy" data-copy-code>Copy</button>
       </div>
       <p class="hint" data-embed-hint>Download <code>${esc(it.src)}</code> next to your page, then paste this.</p>
     </section>
-    <section aria-labelledby="dl-h">
-      <h2 id="dl-h">Downloads</h2>
-      <ul class="downloads">
-        <li><a class="dl" href="${folder}${esc(it.src)}" download>${esc(it.src)}<span>Web component</span></a></li>
-        ${it.mp4 ? `<li><a class="dl" href="${folder}${esc(it.mp4)}" download>${esc(it.mp4)}<span>Preview video</span></a></li>` : ''}
-        ${gifUrl ? `<li><a class="dl" href="${gifUrl}" rel="noopener">${esc(it.gif)}<span>Preview GIF</span></a></li>` : ''}
-        ${ghFolder ? `<li><a class="dl" href="${ghFolder}" rel="noopener">Source folder<span>On GitHub</span></a></li>` : ''}
+    <section class="panel-card" aria-labelledby="dl-h">
+      <div class="panel-head"><h2 id="dl-h">Files</h2></div>
+      <ul class="files" role="list">
+        ${downloads.map(([href, name, label, dl]) => `<li><a href="${href}" ${dl ? 'download' : 'rel="noopener"'}><span class="file-name">${esc(name)}</span><span class="file-kind">${esc(label)}</span>${dl ? ICON.down : ICON.out}</a></li>`).join('')}
       </ul>
     </section>
   </div>
-  <section class="readme" aria-label="Details">
+  <section class="readme" aria-labelledby="readme-h">
+    <h2 id="readme-h">Details</h2>
     ${markdown(readme)}
   </section>
   ${prev || next ? `<nav class="pager" aria-label="More animations">
@@ -408,7 +475,6 @@ function detailPage(it, prev, next) {
     ${next ? `<a href="${rel}a/${esc(next.slug)}/" rel="next"><span>Older</span>${esc(next.name)}</a>` : '<span></span>'}
   </nav>` : ''}
 </article>
-<div class="toast" role="status" aria-live="polite" data-toast></div>
 <script type="application/json" id="embed-data">${JSON.stringify({ embed: it.embed, src: it.src, tag: it.tag, attrs: it.attrs, slug: it.slug }).replace(/</g, '\\u003c')}</script>`;
   return layout({ title: `${it.name} · Daily Animations`, description: it.desc || `${it.name}, an app-ready animation.`, body, rel, page: 'detail' });
 }
