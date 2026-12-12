@@ -2,3 +2,4 @@ node_modules/
 frames/
 *.tmp
 .DS_Store
+_site/
