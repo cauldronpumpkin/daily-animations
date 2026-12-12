@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidal Orb — playground</title>
+<script src="tidal-orb.js"></script>
+<style>
+  :root { color-scheme: dark; --bg: #0b1116; --panel: #121b22; --line: #22313b; --text: #e6f1ee; --muted: #8aa0a6; --accent: #b4f2dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  body.light { --bg: #f4f1ea; --panel: #ffffff; --line: #e3ddd2; --text: #1d2a2e; --muted: #6c7a7d; --accent: #0a3442; color-scheme: light; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 22px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: minmax(280px, 1fr) 320px; gap: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; aspect-ratio: 1; display: grid; place-items: center; }
+  .stage tidal-orb { width: 100%; height: 100%; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  select { border-radius: 10px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 84px; overflow: auto; border-top: 1px solid var(--line); padding-top: 8px; }
+  .sizes { margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .sizes tidal-orb:nth-child(2) { width: 48px; height: 48px; } .sizes tidal-orb:nth-child(3) { width: 96px; height: 96px; } .sizes tidal-orb:nth-child(4) { width: 160px; height: 100px; }
+  .chat { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px 6px 6px; color: var(--muted); }
+  .chat tidal-orb { width: 40px; height: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tidal Orb</h1>
+  <p class="sub">A liquid shader orb for voice, AI and status moments. Move over it, tap it, switch states.</p>
+  <div class="grid">
+    <div class="stage"><tidal-orb id="orb" state="idle" palette="lagoon"></tidal-orb></div>
+    <div class="panel">
+      <div><div class="label">State</div><div class="row" id="states"></div></div>
+      <div><div class="label">Palette</div>
+        <select id="palette"><option>lagoon</option><option>ember</option><option>dusk</option><option>moss</option></select></div>
+      <div><div class="label">Level (listen and speak)</div>
+        <div class="row" style="align-items:center"><button id="auto" aria-pressed="true">Auto</button><button id="mic" aria-pressed="false">Use microphone</button></div>
+        <input id="level" type="range" min="0" max="1" step="0.01" value="0.4" disabled></div>
+      <div><div class="label">Actions</div><div class="row"><button id="bloom">Bloom</button><button id="theme">Light background</button></div></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+  <div class="sizes">
+    <span class="label" style="margin:0">Any size</span>
+    <tidal-orb state="think" palette="dusk"></tidal-orb>
+    <tidal-orb state="speak" palette="ember"></tidal-orb>
+    <tidal-orb state="idle" palette="moss"></tidal-orb>
+    <div class="chat"><tidal-orb state="listen"></tidal-orb>Listening…</div>
+  </div>
+</main>
+<script>
+  const orb = document.getElementById('orb'), log = document.getElementById('log');
+  const say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const statesEl = document.getElementById('states');
+  ['idle', 'listen', 'think', 'speak'].forEach(s => {
+    const b = document.createElement('button'); b.textContent = s; b.setAttribute('aria-pressed', s === orb.state);
+    b.onclick = () => { orb.state = s; }; statesEl.append(b);
+  });
+  orb.addEventListener('statechange', e => { [...statesEl.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === e.detail.state)); say('statechange → ' + e.detail.state); });
+  orb.addEventListener('tap', e => say(`tap at (${e.detail.x.toFixed(2)}, ${e.detail.y.toFixed(2)})`));
+  document.getElementById('palette').onchange = e => { orb.palette = e.target.value; };
+  document.getElementById('bloom').onclick = () => orb.bloom();
+  const theme = document.getElementById('theme');
+  theme.onclick = () => { const on = document.body.classList.toggle('light'); theme.textContent = on ? 'Dark background' : 'Light background'; };
+  const auto = document.getElementById('auto'), slider = document.getElementById('level'), micBtn = document.getElementById('mic');
+  let micStop = null;
+  function setMode(mode) {
+    auto.setAttribute('aria-pressed', mode === 'auto'); micBtn.setAttribute('aria-pressed', mode === 'mic');
+    slider.disabled = mode !== 'manual';
+    if (mode !== 'mic' && micStop) { micStop(); micStop = null; }
+    if (mode === 'auto') orb.level = null; else if (mode === 'manual') orb.level = +slider.value;
+  }
+  auto.onclick = () => setMode(auto.getAttribute('aria-pressed') === 'true' ? 'manual' : 'auto');
+  slider.oninput = () => { orb.level = +slider.value; };
+  micBtn.onclick = async () => {
+    if (micStop) { setMode('auto'); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 512;
+      ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize); let raf = 0;
+      const tick = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; orb.level = Math.min(1, Math.sqrt(s / buf.length) * 6); raf = requestAnimationFrame(tick); };
+      tick();
+      micStop = () => { cancelAnimationFrame(raf); stream.getTracks().forEach(t => t.stop()); ac.close(); };
+      setMode('mic'); if (orb.state !== 'listen' && orb.state !== 'speak') orb.state = 'listen';
+      say('microphone drives level');
+    } catch (err) { say('microphone not available: ' + err.message); }
+  };
+</script>
+</body>
+</html>
