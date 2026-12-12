@@ -255,7 +255,7 @@ function layout({ title, description, body, rel, page }) {
     <nav class="nav-links" aria-label="Site">
       <a href="${rel}#gallery">Gallery</a>
       ${GH ? `<a href="${GH}" rel="noopener">GitHub</a>` : ''}
-      <button class="switch" type="button" role="switch" aria-checked="true" data-motion-toggle>
+      <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Motion" data-motion-toggle>
         <span class="switch-label">Motion</span><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
       </button>
     </nav>
