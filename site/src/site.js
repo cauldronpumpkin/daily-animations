@@ -72,8 +72,7 @@
   const motionBtn = $('[data-motion-toggle]');
   function syncMotionBtn() {
     if (!motionBtn) return;
-    motionBtn.setAttribute('aria-pressed', String(motionOn()));
-    $('.motion-label', motionBtn).textContent = motionOn() ? 'Motion on' : 'Motion off';
+    motionBtn.setAttribute('aria-checked', String(motionOn()));
     motionBtn.title = motionOn() ? 'Pause all live previews' : 'Play live previews';
   }
   syncMotionBtn();
@@ -167,6 +166,48 @@
       if (d && await copy(snippet(d, 'hosted', b.dataset.copyEmbed))) toast('Embed code copied');
     });
     apply(false);
+
+    // showcase window: pick an animation in the sidebar to show it on the stage
+    const show = $('[data-showcase]');
+    const sp = show && previews.find(p => show.contains(p.el));
+    if (show && sp) {
+      const items = $$('[data-show]', show);
+      const txt = s => document.createTextNode(s || '');
+      function pick(btn) {
+        const slug = btn.dataset.show, d = embeds[slug];
+        if (!d) return;
+        items.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        const card = cards.find(c => c.dataset.slug === slug);
+        const cardPreview = card && $('[data-preview]', card);
+        const href = card && $('.card-link', card)?.getAttribute('href');
+        if (href) $('[data-show-link]', show).setAttribute('href', href);
+        const cat = $('[data-show-cat]', show); cat.replaceChildren();
+        const dot = document.createElement('span'); dot.className = 'dot'; dot.dataset.cat = d.cat; dot.setAttribute('aria-hidden', 'true');
+        cat.append(dot, txt(d.catLabel));
+        $('[data-show-name]', show).textContent = d.name;
+        $('[data-show-props]', show).replaceChildren(...[d.type, d.technique, d.palette].filter(Boolean).map(v => {
+          const c = document.createElement('span'); c.className = 'chip-static'; c.textContent = v; return c;
+        }));
+        // swap the stage: same element markup, script and poster as the card in the grid
+        if (sp.node) sp.node.remove();
+        sp.node = null; sp.el.classList.remove('is-live');
+        if (cardPreview) {
+          sp.el.dataset.src = cardPreview.dataset.src;
+          $('template', sp.el).innerHTML = $('template', cardPreview).innerHTML;
+          const oldPoster = $('.poster', sp.el), newPoster = $('.poster', cardPreview);
+          if (oldPoster && newPoster) { const n = newPoster.cloneNode(true); n.removeAttribute('loading'); oldPoster.replaceWith(n); }
+          sp.el.setAttribute('aria-label', cardPreview.getAttribute('aria-label') || '');
+        }
+        update(sp);
+      }
+      items.forEach((b, i) => {
+        b.addEventListener('click', () => pick(b));
+        b.addEventListener('keydown', e => {
+          const k = /^Arrow(Down|Right)$/.test(e.key) ? 1 : /^Arrow(Up|Left)$/.test(e.key) ? -1 : 0;
+          if (k) { e.preventDefault(); const n = items[(i + k + items.length) % items.length]; n.focus(); pick(n); }
+        });
+      });
+    }
   }
 
   // ---------- detail page ----------
