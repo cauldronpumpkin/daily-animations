@@ -50,11 +50,11 @@
   ['dusk', 'night', 'dawn'].forEach(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', t === lake.time); b.onclick = () => { lake.time = t; }; timesEl.append(b); });
   const mark = t => [...timesEl.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === t));
   lake.addEventListener('timechange', e => { mark(e.detail.time); say('timechange → ' + e.detail.time); });
-  lake.addEventListener('tap', e => say(`tap ${e.detail.target} at (${e.detail.x.toFixed(0)}, ${e.detail.y.toFixed(0)})`));
+  lake.addEventListener('tap', e => say(`tap ${e.detail.target} at (${e.detail.x.toFixed(2)}, ${e.detail.y.toFixed(2)})`));
   const cyc = document.getElementById('cycle');
   cyc.onclick = () => { const on = cyc.getAttribute('aria-pressed') !== 'true'; cyc.setAttribute('aria-pressed', on); lake.setAttribute('cycle', on ? 8 : 0); };
-  document.getElementById('ripple').onclick = () => lake.ripple(120 + Math.random() * 180, 215 + Math.random() * 60);
-  document.getElementById('star').onclick = () => lake.shootingStar(140 + Math.random() * 140, 30 + Math.random() * 40);
+  document.getElementById('ripple').onclick = () => lake.ripple(0.35 + Math.random() * 0.5, 0.75 + Math.random() * 0.2);
+  document.getElementById('star').onclick = () => lake.shootingStar(0.35 + Math.random() * 0.35, 0.1 + Math.random() * 0.15);
 </script>
 </body>
 </html>

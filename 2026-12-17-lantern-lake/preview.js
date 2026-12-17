@@ -4,7 +4,8 @@
 const { createCanvas, Image } = require('@napi-rs/canvas');
 const { spawn } = require('child_process');
 const fs = require('fs');
-const { Scene, W: SW, H: SH } = require('./lantern-lake.js');
+const { Scene } = require('./lantern-lake.js');
+const SW = 400, SH = 300; // the demo is 4:3, so scene units are 400 x 300
 
 const W = 960, H = 720, K = W / SW, DUR = 16;
 const TIMELINE = [[0, 'dusk'], [5.2, 'night'], [11.6, 'dawn']];
@@ -38,12 +39,12 @@ function cursor(ctx, p, t) {
   ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#2A1B3D'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
 }
 function* frames(fps) {
-  const scene = new Scene({ time: 'dusk' }); let si = 0, ti = 0;
+  const scene = new Scene({ time: 'dusk', aspect: W / H }); let si = 0, ti = 0;
   const canvas = createCanvas(W, H), ctx = canvas.getContext('2d');
   for (let f = 0; f < DUR * fps; f++) {
     const t = f / fps;
     while (si < TIMELINE.length && t >= TIMELINE[si][0]) scene.setTime(TIMELINE[si++][1]);
-    const p = pointerAt(t); if (p) scene.setPointer(p[0], p[1]); else scene.clearPointer();
+    const p = pointerAt(t); if (p) scene.setPointer(p[0] / SW, p[1] / SH); else scene.clearPointer();
     while (ti < TAPS.length && t >= TAPS[ti][0]) { scene.tap(TAPS[ti][1], TAPS[ti][2]); ti++; }
     scene.update(1 / fps);
     const img = new Image(); img.src = Buffer.from(scene.svg());
