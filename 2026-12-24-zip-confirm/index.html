@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zipper — playground</title>
+<script src="zip-confirm.js"></script>
+<style>
+  :root { --bg: #f3ede2; --panel: #fffdf8; --line: #e5dccb; --text: #2b2822; --muted: #7b7466; } @media (prefers-color-scheme: dark) { :root { --bg: #15131c; --panel: #1f1c2a; --line: #353044; --text: #f3f0f8; --muted: #a49db6; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select, .controls input { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; }
+  .controls button, .controls select { cursor: pointer; } .controls input[type=range] { padding: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .hero zip-confirm { width: min(100%, 520px); height: 112px; }
+  .row zip-confirm { width: 280px; height: 77px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zipper</h1>
+  <p class="sub">Pull the zipper all the way to the right. Choose how the app answers.</p>
+  <div class="card hero"><zip-confirm id="z" label="Slide to pay $24.00" done-label="Paid"></zip-confirm></div>
+  <div class="controls"><label>The app answers: <select id="how"><option value="ok">done, after 1.5 s</option><option value="now">done, at once</option><option value="bad">an error, after 1.5 s</option></select></label><button id="confirm">confirm()</button><button id="reset">reset()</button></div>
+  <div class="card">
+    <div class="row"><div>Your colours<div class="s">closes again after 2.5 s</div></div><zip-confirm fabric="#263B73" lining="#FFD23F" metal="#D9DEE8" label="Slide to unlock" done-label="Unlocked" reset-after="2500"></zip-confirm></div>
+    <div class="row"><div>On light cloth</div><zip-confirm fabric="#F6EFE4" lining="#1E9E6A" metal="#C9CFDA" label="Slide to join" done-label="You're in" reset-after="2500"></zip-confirm></div>
+    <div class="row"><div>Disabled</div><zip-confirm disabled label="Not yet"></zip-confirm></div>
+  </div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const z = $('#z'), later = (ms, ok) => new Promise((y, n) => setTimeout(ok ? y : n, ms));
+  z.addEventListener('confirm', e => { const h = $('#how').value; say('confirm'); if (h !== 'now') e.detail.wait(later(1500, h === 'ok')); });
+  z.addEventListener('statechange', e => say('statechange → ' + e.detail.state)); $('#confirm').onclick = () => z.confirm(); $('#reset').onclick = () => z.reset();
+</script>
+</body>
+</html>
