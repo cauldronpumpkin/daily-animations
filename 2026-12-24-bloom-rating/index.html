@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom — playground</title>
+<script src="bloom-rating.js"></script>
+<style>
+  :root { --bg: #fbf3e7; --panel: #ffffff; --line: #eadfce; --text: #2b2440; --muted: #837a8c; } @media (prefers-color-scheme: dark) { :root { --bg: #14131f; --panel: #1e1c2e; --line: #34314a; --text: #f1eff8; --muted: #a29fb8; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); transition: background .4s, color .4s; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .hero bloom-rating { width: min(82vw, 560px); height: min(30vw, 206px); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bloom</h1>
+  <p class="sub">Tap a flower, drag across the row, or focus it and use the arrow keys. Sweep the pointer past to make a breeze.</p>
+  <div class="card hero"><bloom-rating id="r" value="3" label="Rate your stay" clearable></bloom-rating></div>
+  <div class="controls"><button id="clear">Clear</button><button id="party">Celebrate</button><button id="dis">Toggle disabled</button></div>
+  <div class="card">
+    <div class="row"><div>List size, read only<div class="s">120 × 44</div></div><bloom-rating readonly value="4" label="Average rating" style="width:120px;height:44px"></bloom-rating></div>
+    <div class="row"><div>One colour, seven flowers<div class="s">color="#5B8DEF" max="7"</div></div><bloom-rating max="7" value="2" color="#5B8DEF" label="Seven point rating" style="width:300px;height:84px"></bloom-rating></div>
+    <div class="row"><div>Disabled</div><bloom-rating disabled value="2" label="Disabled rating" style="width:160px;height:60px"></bloom-rating></div>
+  </div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const r = $('#r');
+  r.addEventListener('input', e => say('input → ' + e.detail.value)); r.addEventListener('change', e => say('change → ' + e.detail.value));
+  $('#clear').onclick = () => { r.value = 0; }; $('#party').onclick = () => { r.value = r.max; r.celebrate(); }; $('#dis').onclick = () => r.toggleAttribute('disabled');
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper plane — playground</title>
+<script src="plane-send.js"></script>
+<style>
+  :root { --bg: #eef2ff; --panel: #ffffff; --line: #dce3f7; --text: #1f2747; --muted: #737da1; } @media (prefers-color-scheme: dark) { :root { --bg: #14131f; --panel: #1e1c2e; --line: #34314a; --text: #f1eff8; --muted: #a29fb8; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); transition: background .4s, color .4s; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .hero plane-send { height: 104px; }
+  .orange { --plane-color: #C2410C; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Paper plane</h1>
+  <p class="sub">Press Send. The first button answers by itself; choose how it should end.</p>
+  <div class="card hero"><plane-send id="b"></plane-send></div>
+  <div class="controls"><label>The app answers: <select id="how"><option value="ok">sent, after 2 s</option><option value="fast">sent, at once</option><option value="bad">an error, after 2 s</option><option value="never">never (use the buttons)</option></select></label><button id="ok">sent()</button><button id="bad">fail()</button><button id="reset">reset()</button></div>
+  <div class="card">
+    <div class="row"><div>App size, other labels and colour<div class="s">height 52px</div></div><plane-send class="orange" label="Post" sent-label="Posted" error-label="Retry" style="height:52px"></plane-send></div>
+    <div class="row"><div>Disabled</div><plane-send disabled style="height:52px"></plane-send></div>
+  </div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const b = $('#b'), later = (ms, ok) => new Promise((y, n) => setTimeout(ok ? y : n, ms));
+  document.addEventListener('send', e => { say('send'); const h = e.target === b ? $('#how').value : 'ok'; if (h !== 'never') e.detail.wait(h === 'fast' ? Promise.resolve() : later(2000, h === 'ok')); });
+  b.addEventListener('statechange', e => say('statechange → ' + e.detail.state));
+  $('#ok').onclick = () => b.sent(); $('#bad').onclick = () => b.fail(); $('#reset').onclick = () => b.reset();
+</script>
+</body>
+</html>

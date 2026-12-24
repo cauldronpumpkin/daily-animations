@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Droplet — playground</title>
+<script src="droplet-tabs.js"></script>
+<style>
+  :root { --bg: #f6efe8; --panel: #ffffff; --line: #e8ddd2; --text: #211d3f; --muted: #7f7a94; } @media (prefers-color-scheme: dark) { :root { --bg: #14131f; --panel: #1e1c2e; --line: #34314a; --text: #f1eff8; --muted: #a29fb8; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); transition: background .4s, color .4s; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .phone { width: min(100%, 390px); height: 420px; margin: 0 auto; border-radius: 34px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; }
+  .phone .page { flex: 1; display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+  .mint { --droplet-color: #0E9A77; --droplet-badge: #E2453A; --droplet-bar: #fff; --droplet-icon: #77728F; --droplet-label: #2B2440; background: #E3DCF0; } .rose { --droplet-color: #FFC24B; --droplet-bar: #C23A5E; --droplet-icon: #F0A5B7; --droplet-on: #6B1730; background: #FBDDE3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Droplet</h1>
+  <p class="sub">Tap a tab, drag the ball along the bar, or focus it and use the arrow keys.</p>
+  <div class="phone"><div class="page" id="page">Home</div><droplet-tabs id="t" items="home:Home, search:Search, heart:Saved, user:You" badge="2"></droplet-tabs></div>
+  <div class="controls"><button id="next">Next tab from code</button><button id="dot">Toggle dot on Saved</button></div>
+  <div class="card mint"><droplet-tabs label="Light bar" items="play:Watch, calendar:Plan, plus:New, chat:Chat, user:Me" active="2" badge="3"></droplet-tabs></div>
+  <div class="card rose"><droplet-tabs label="Three tabs" items="bag:Shop, star:Best, bell:News"></droplet-tabs></div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const t = $('#t'), show = () => { $('#page').textContent = t.items[t.active].label; };
+  t.addEventListener('change', e => { say('change → ' + e.detail.index + ' ' + e.detail.label); show(); if (e.detail.index === 2) t.removeAttribute('badge'); });
+  $('#next').onclick = () => { t.select((t.active + 1) % t.items.length); show(); }; $('#dot').onclick = () => (t.hasAttribute('badge') ? t.removeAttribute('badge') : t.setAttribute('badge', '2'));
+</script>
+</body>
+</html>
