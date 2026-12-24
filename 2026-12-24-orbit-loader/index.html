@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit loader — playground</title>
+<script src="orbit-loader.js"></script>
+<style>
+  :root { color-scheme: dark; --bg: #121327; --panel: #1a1c36; --line: #2c2f55; --text: #eeeefa; --muted: #a0a2c6; --accent: #7c5cff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .hero { border-radius: 18px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 45%, #22244a, var(--panel)); display: grid; place-items: center; padding: 30px; }
+  .hero orbit-loader { width: min(70vw, 280px); height: min(70vw, 280px); }
+  .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 16px 0; }
+  .group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  input[type=range] { accent-color: var(--accent); width: 160px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+  .card { border-radius: 16px; padding: 18px; display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); background: var(--panel); }
+  .card.light { background: #fff; color: #1c1b2e; border-color: #e7e4dc; }
+  .card .t { font-weight: 600; } .card .s { font-size: 13px; opacity: .65; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: #1c1b2e; color: #fff; border-radius: 12px; padding: 10px 16px; border: 0; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Orbit</h1>
+  <p class="sub">A particle loader with real states. Try progress, then success or error.</p>
+  <div class="hero"><orbit-loader id="ld" state="loading"></orbit-loader></div>
+  <div class="bar">
+    <div class="group"><span class="label">State</span><span id="states" class="group"></span></div>
+    <div class="group"><span class="label">Progress</span><input id="prog" type="range" min="0" max="100" value="0"><button id="indet" aria-pressed="true">Indeterminate</button></div>
+    <div class="group"><span class="label">Colour</span><span id="cols" class="group"></span></div>
+  </div>
+  <div class="row">
+    <div class="card light"><orbit-loader state="loading" color="#5B3DF5" style="width:44px;height:44px"></orbit-loader><div><div class="t">Syncing</div><div class="s">On a light card</div></div></div>
+    <div class="card"><orbit-loader id="demo" state="loading" color="#3FE0C5" style="width:44px;height:44px"></orbit-loader><div><div class="t" id="demoT">Uploading</div><div class="s">Loops through every state</div></div></div>
+    <div class="card light"><button class="btn"><orbit-loader state="loading" color="#ffffff" style="width:20px;height:20px"></orbit-loader>Saving</button></div>
+  </div>
+</main>
+<script>
+  const ld = document.getElementById('ld'), states = document.getElementById('states'), prog = document.getElementById('prog'), indet = document.getElementById('indet');
+  ['loading', 'success', 'error', 'idle'].forEach(s => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => (ld.state = s); states.append(b); });
+  const mark = () => [...states.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === ld.state));
+  ld.addEventListener('statechange', mark); mark();
+  prog.oninput = () => { indet.setAttribute('aria-pressed', 'false'); ld.state = 'loading'; ld.progress = prog.value / 100; };
+  indet.onclick = () => { indet.setAttribute('aria-pressed', 'true'); ld.reset(); };
+  ['#7C5CFF', '#3FE0C5', '#FF8A3D', '#F2F2F2'].forEach(c => { const b = document.createElement('button'); b.style.background = c; b.style.width = '28px'; b.style.height = '28px'; b.style.padding = 0; b.title = c; b.onclick = () => ld.setAttribute('color', c); document.getElementById('cols').append(b); });
+  // a card that cycles through a fake upload
+  const demo = document.getElementById('demo'), demoT = document.getElementById('demoT');
+  (async function loop() { const wait = ms => new Promise(r => setTimeout(r, ms));
+    for (;;) { demo.reset(); demoT.textContent = 'Connecting'; await wait(1800); for (let p = 0; p <= 100; p += 4) { demo.progress = p / 100; demoT.textContent = `Uploading ${p}%`; await wait(70); }
+      const ok = Math.random() < 0.7; ok ? demo.success() : demo.error(); demoT.textContent = ok ? 'Uploaded' : 'Upload failed'; await wait(2600); } })();
+</script>
+</body>
+</html>
