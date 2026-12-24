@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block sea — playground</title>
+<script src="block-sea.js"></script>
+<style>
+  :root { --bg: #eef9f8; --panel: #ffffff; --line: #cfe6e8; --text: #12364a; --muted: #5d8291; } :root[data-t=dusk] { --bg: #fbdccb; --panel: #ffece0; --line: #f0c3b3; --text: #4a1f4a; --muted: #92607f; } :root[data-t=midnight] { --bg: #0b1033; --panel: #141b47; --line: #28316a; --text: #e6ecff; --muted: #93a0d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); transition: background .4s, color .4s; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .hero block-sea { width: 100%; height: min(70vw, 560px); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Block sea</h1>
+  <p class="sub">Tap the water: rings spread out and the boat sails over. Move across it to lift a swell.</p>
+  <div class="card hero"><block-sea id="s"></block-sea></div>
+  <div class="controls"><button data-th="lagoon">Lagoon</button><button data-th="dusk">Dusk</button><button data-th="midnight">Midnight</button><button id="drop">Splash</button><label>Calm <input id="calm" type="range" min="0" max="1" step="0.05" value="0"></label></div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const s = $('#s'); s.addEventListener('splash', e => say('splash → ' + e.detail.x.toFixed(2) + ', ' + e.detail.y.toFixed(2)));
+  document.querySelectorAll('[data-th]').forEach(b => { b.onclick = () => { s.theme = b.dataset.th; document.documentElement.dataset.t = b.dataset.th; }; }); $('#drop').onclick = () => s.splash(); $('#calm').oninput = e => s.setAttribute('calm', e.target.value);
+</script>
+</body>
+</html>

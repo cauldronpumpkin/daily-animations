@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inky — playground</title>
+<script src="inky-octopus.js"></script>
+<style>
+  :root { --bg: #0d3242; --panel: #12495a; --line: #1f6173; --text: #eafaf8; --muted: #93c2c6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); transition: background .4s, color .4s; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .sea { background: linear-gradient(#1d6f80, #0a2a3e); overflow: hidden; }
+  .sea inky-octopus { width: min(86vw, 460px); height: min(86vw, 460px); }
+  .light { background: #fff4ea; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Inky</h1>
+  <p class="sub">Come close, stroke its head, or poke it. Leave it alone and it dozes off.</p>
+  <div class="card hero sea"><inky-octopus id="o"></inky-octopus></div>
+  <div class="controls"><button id="poke">Poke</button><button id="pet">Pet</button><button id="sleep">Sleep</button><button id="wake">Wake</button><select id="hold"><option value="">mood: free</option><option>idle</option><option>happy</option><option>asleep</option></select></div>
+  <div class="card light"><div class="row" style="border:0;color:#3a2a4a"><inky-octopus style="width:72px;height:72px"></inky-octopus><inky-octopus mood="happy" color="#4FB3E8" style="width:120px;height:120px"></inky-octopus><inky-octopus mood="asleep" color="#5CC08A" style="width:160px;height:160px"></inky-octopus></div></div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const o = $('#o'); o.addEventListener('moodchange', e => say('moodchange → ' + e.detail.mood));
+  for (const m of ['poke', 'pet', 'sleep', 'wake']) $('#' + m).onclick = () => o[m](); $('#hold').onchange = e => { o.mood = e.target.value || null; };
+</script>
+</body>
+</html>
