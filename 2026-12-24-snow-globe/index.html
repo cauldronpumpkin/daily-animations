@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow globe — playground</title>
+<script src="snow-globe.js"></script>
+<style>
+  :root { --bg: #f3ede2; --panel: #fffdf8; --line: #e5dccb; --text: #2b2822; --muted: #7b7466; } @media (prefers-color-scheme: dark) { :root { --bg: #15131c; --panel: #1f1c2a; --line: #353044; --text: #f3f0f8; --muted: #a49db6; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select, .controls input { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; }
+  .controls button, .controls select { cursor: pointer; } .controls input[type=range] { padding: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .hero snow-globe { width: min(86vw, 480px); height: min(86vw, 480px); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Snow globe</h1>
+  <p class="sub">Grab it and shake. Tap the cottage to switch its lights.</p>
+  <div class="card hero"><snow-globe id="g" tag="Winter"></snow-globe></div>
+  <div class="controls"><button id="shake">shake()</button><button id="time">day / night</button><button id="lights">lights</button><label>flakes <input type="range" id="n" min="60" max="700" value="320"></label><label>tag <input id="tag" value="Winter" maxlength="16" size="10"></label></div>
+  <div class="card"><div class="row" style="border:0"><snow-globe decorative style="width:96px;height:96px"></snow-globe><snow-globe time="day" style="width:150px;height:150px"></snow-globe><snow-globe lights="off" tag="Home" style="width:200px;height:200px"></snow-globe></div></div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const g = $('#g'); g.addEventListener('shake', () => say('shake')); g.addEventListener('settled', () => say('settled'));
+  $('#shake').onclick = () => g.shake(); $('#time').onclick = () => { g.time = g.time === 'day' ? 'night' : 'day'; }; $('#lights').onclick = () => { g.lights = !g.lights; }; $('#n').oninput = e => g.setAttribute('flakes', e.target.value); $('#tag').oninput = e => g.setAttribute('tag', e.target.value);
+</script>
+</body>
+</html>

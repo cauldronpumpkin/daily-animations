@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominoes — playground</title>
+<script src="domino-loader.js"></script>
+<style>
+  :root { --bg: #f3ede2; --panel: #fffdf8; --line: #e5dccb; --text: #2b2822; --muted: #7b7466; } @media (prefers-color-scheme: dark) { :root { --bg: #15131c; --panel: #1f1c2a; --line: #353044; --text: #f3f0f8; --muted: #a49db6; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: var(--muted); }
+  .card { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 28px 20px; margin-top: 18px; }
+  .hero { display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .controls button, .controls select, .controls input { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; }
+  .controls button, .controls select { cursor: pointer; } .controls input[type=range] { padding: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .row:first-child { border-top: 0; }
+  .s { font-size: 13px; color: var(--muted); }
+  .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); height: 74px; overflow: auto; margin-top: 16px; white-space: pre; }
+  .hero domino-loader { width: min(80vw, 380px); height: min(80vw, 380px); }
+  .dark { background: #1b1730; color: #f3eeff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dominoes</h1>
+  <p class="sub">Drag to turn the ring, tap to make the dominoes hop.</p>
+  <div class="card hero"><domino-loader id="d"></domino-loader></div>
+  <div class="controls"><label><input type="checkbox" id="on"> progress</label><input type="range" id="p" min="0" max="1" step="0.01" value="0.4" aria-label="Progress"><button id="done">done()</button><button id="again">restart()</button><button id="hop">hop()</button></div>
+  <div class="card dark"><div class="row" style="border:0"><domino-loader style="width:44px;height:44px"></domino-loader><domino-loader colors="#FF8A3D" style="width:72px;height:72px"></domino-loader><domino-loader colors="#7C6BFF,#3FC7E8,#4BE0A8" base="#F3EEFF" style="width:120px;height:120px"></domino-loader><domino-loader progress="0.6" style="width:180px;height:180px"></domino-loader></div></div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+  const $ = s => document.querySelector(s), log = $('#log'), say = m => { log.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + log.textContent; };
+  const d = $('#d'), set = () => { d.progress = $('#on').checked ? $('#p').value : null; }; $('#on').onchange = set; $('#p').oninput = () => { $('#on').checked = true; set(); };
+  d.addEventListener('done', () => say('done')); $('#done').onclick = () => d.done(); $('#again').onclick = () => d.restart(); $('#hop').onclick = () => d.hop();
+</script>
+</body>
+</html>
